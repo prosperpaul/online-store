@@ -1,74 +1,108 @@
 # Exclusive - E-Commerce Store
 
-A modern, fully responsive e-commerce frontend built with Next.js 15, React 18, TypeScript, and Tailwind CSS. Features a complete shopping experience with product browsing, cart management, wishlist, checkout flow, and user authentication UI.
+A fullstack e-commerce app built with Next.js 15. Features real authentication, a PostgreSQL database, and working Stripe payments.
 
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
-![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss)
+![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma)
+![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?logo=stripe)
 
 ## Features
 
-### Pages
-- **Home** - Hero banner, flash sales with countdown timer, category browsing, best sellers, promotional banner, new arrivals, and service highlights
-- **Products** - Full catalog with category sidebar filter, sort by price/rating, and product count
-- **Product Detail** - Image gallery, quantity selector, color options, delivery info, and related products
-- **Cart** - Quantity management, item removal, cart totals with shipping calculation, and free shipping progress indicator
-- **Checkout** - Billing form, order summary, payment method selection, and coupon code input
-- **Wishlist** - Save items for later, move all to cart, and personalized recommendations
-- **About** - Company story, stats, and team section
-- **Contact** - Contact form with phone and email info
-- **Login / Sign Up** - Authentication forms with Google OAuth UI
-- **Forgot Password** - Password reset flow with email confirmation
+### Frontend
+- Home page with hero, flash sales, categories, best sellers, and new arrivals
+- Product catalog with category filter, sort, and search
+- Product detail pages with related items
+- Shopping cart and wishlist
+- My Orders page with order history
+- Fully responsive (mobile, tablet, desktop)
 
-### Functionality
-- Add to cart / remove from cart with quantity controls
-- Wishlist with add/remove toggle from any product card
-- Cart and wishlist persisted in localStorage
-- Product filtering by category and sorting by price/rating
-- Flash sale countdown timer
-- Responsive design (mobile, tablet, desktop)
-- Sticky navbar with mobile hamburger menu
-- Search bar UI
+### Backend
+- Products served from a PostgreSQL database (Neon)
+- Authentication via Clerk (email + Google OAuth, email verification, password reset)
+- Protected routes: `/cart`, `/checkout`, `/orders`, `/wishlist`
+- Stripe Checkout for real card payments
+- Stripe webhooks update orders from PENDING → PAID automatically
+- User records auto-sync to the database on sign-in
 
 ## Tech Stack
 
-| Technology | Purpose |
-|------------|---------|
-| [Next.js 15](https://nextjs.org/) | React framework with App Router |
-| [React 18](https://react.dev/) | UI library |
-| [TypeScript](https://www.typescriptlang.org/) | Type safety |
-| [Tailwind CSS](https://tailwindcss.com/) | Utility-first styling |
-| [React Icons](https://react-icons.github.io/react-icons/) | Icon library |
-| [React Context](https://react.dev/reference/react/useContext) | State management (Cart & Wishlist) |
+| Layer | Technology |
+|---|---|
+| Framework | [Next.js 15](https://nextjs.org/) (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS |
+| Database | [Neon](https://neon.tech/) (PostgreSQL) |
+| ORM | [Prisma 7](https://www.prisma.io/) |
+| Auth | [Clerk](https://clerk.com/) |
+| Payments | [Stripe Checkout](https://stripe.com/) |
+| Hosting | [Vercel](https://vercel.com/) |
+
+## Try the Payment Flow
+
+The app runs in Stripe **test mode** — use this card at checkout:
+
+```
+Card:    4242 4242 4242 4242
+Expiry:  any future date (e.g. 12/28)
+CVC:     any 3 digits
+ZIP:     any
+```
+
+After payment, your order appears on the **My Orders** page and is marked **PAID** via webhook.
 
 ## Getting Started
 
 ### Prerequisites
 - Node.js 18+
-- pnpm (recommended) or npm
+- pnpm
+- Accounts: [Neon](https://neon.tech), [Clerk](https://clerk.com), [Stripe](https://stripe.com)
 
-### Installation
+### Setup
 
 ```bash
-# Clone the repository
 git clone <repository-url>
 cd online-store
-
-# Install dependencies
 pnpm install
+```
 
-# Start development server
+Create a `.env` file:
+
+```env
+DATABASE_URL="your-neon-connection-string"
+
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/login
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/signup
+NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/
+NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/
+
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+Run migrations and seed the database:
+
+```bash
+npx prisma migrate dev
+npx tsx prisma/seed.ts
+```
+
+Start the dev server:
+
+```bash
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Build for Production
+For Stripe webhooks locally, run in a separate terminal:
 
 ```bash
-pnpm build
-pnpm start
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
 ```
 
 ## Project Structure
@@ -76,68 +110,54 @@ pnpm start
 ```
 src/
 ├── app/
-│   ├── about/page.tsx           # About page
-│   ├── cart/page.tsx            # Shopping cart
-│   ├── checkout/page.tsx        # Checkout flow
-│   ├── contact/page.tsx         # Contact form
-│   ├── forgot-password/page.tsx # Password reset
-│   ├── login/page.tsx           # Login page
-│   ├── products/
-│   │   ├── page.tsx             # Product listing
-│   │   └── [id]/page.tsx        # Product detail
-│   ├── signup/page.tsx          # Registration
-│   ├── wishlist/page.tsx        # Wishlist
-│   ├── globals.css              # Global styles
-│   ├── icon.svg                 # Favicon
-│   ├── layout.tsx               # Root layout
-│   └── page.tsx                 # Homepage
-├── components/
-│   ├── Footer.tsx               # Site footer
-│   ├── Navbar.tsx               # Navigation bar
-│   ├── Navicons.tsx             # Cart/wishlist/user icons
-│   └── ProductCard.tsx          # Reusable product card
-├── context/
-│   └── CartContext.tsx           # Cart & wishlist state
-├── data/
-│   └── products.ts              # Product catalog data
-└── types/
-    └── product.ts               # TypeScript interfaces
+│   ├── api/
+│   │   ├── checkout/route.ts          # Create Stripe session
+│   │   ├── products/route.ts          # GET all products
+│   │   ├── user/sync/route.ts         # Sync Clerk user to DB
+│   │   └── webhooks/stripe/route.ts   # Handle Stripe events
+│   ├── cart/, checkout/, orders/, wishlist/  # Pages
+│   ├── login/[[...rest]]/, signup/[[...rest]]/  # Clerk auth pages
+│   ├── products/, products/[id]/      # Catalog
+│   ├── layout.tsx                     # Root layout with ClerkProvider
+│   └── middleware.ts                  # Route protection
+├── components/                        # Navbar, Footer, ProductCard, etc.
+├── context/CartContext.tsx            # Cart + wishlist state
+├── lib/
+│   ├── prisma.ts                      # Prisma client
+│   ├── products.ts                    # Product DB queries
+│   ├── stripe.ts                      # Stripe client
+│   └── user.ts                        # User sync helpers
+prisma/
+├── schema.prisma                      # User, Product, Order, OrderItem
+└── seed.ts                            # Seed 16 products
 ```
 
-## Current Limitations
+## Database Schema
 
-This project is a **frontend-only** implementation. The following features are simulated and require backend integration for production use:
-
-| Feature | Current State | Production Requirement |
-|---------|--------------|----------------------|
-| Authentication | localStorage mock | Auth provider (NextAuth.js, Firebase, etc.) |
-| Payments | UI only | Payment gateway (Stripe, PayPal) |
-| Checkout | Fake alert on submit | Order processing API |
-| Search | Input exists, no filtering | Search API with indexing |
-| Contact form | Alert on submit | Email service (SendGrid, etc.) |
-| Coupon codes | Button does nothing | Validation API |
-| Product data | Hardcoded in `/data` | Database (PostgreSQL, MongoDB) |
-| User accounts | Not persisted | User database + sessions |
-
-## Deploy on Vercel
-
-The easiest way to deploy this app is with [Vercel](https://vercel.com/new):
-
-```bash
-npm i -g vercel
-vercel
+```
+User        → clerkId, email, name, orders[]
+Product     → name, price, image, category, rating, etc.
+Order       → userId, total, status (PENDING | PAID | SHIPPED | DELIVERED | CANCELLED)
+OrderItem   → orderId, productId, quantity, price
 ```
 
-See the [Next.js deployment docs](https://nextjs.org/docs/app/building-your-application/deploying) for other hosting options.
+## Deployment
+
+Deployed on Vercel. Make sure to:
+1. Add all `.env` variables in Vercel Project Settings
+2. Create a production Stripe webhook endpoint pointing to `https://<your-app>.vercel.app/api/webhooks/stripe`
+3. Set the resulting `STRIPE_WEBHOOK_SECRET` on Vercel
 
 ## Scripts
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Start development server with Turbopack |
-| `pnpm build` | Create production build |
+| `pnpm dev` | Start development server |
+| `pnpm build` | Production build (runs `prisma generate`) |
 | `pnpm start` | Start production server |
 | `pnpm lint` | Run ESLint |
+| `npx prisma studio` | Open database GUI |
+| `npx prisma migrate dev` | Apply schema changes |
 
 ## Author
 
