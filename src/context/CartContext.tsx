@@ -24,25 +24,28 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
     const savedCart = localStorage.getItem('cart');
     const savedWishlist = localStorage.getItem('wishlist');
-    
+
     if (savedCart) setCart(JSON.parse(savedCart));
     if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
+    setLoaded(true);
   }, []);
 
-  // Save to localStorage whenever cart changes
+  // Save to localStorage only after initial load (avoids overwriting on mount)
   useEffect(() => {
+    if (!loaded) return;
     localStorage.setItem('cart', JSON.stringify(cart));
-  }, [cart]);
+  }, [cart, loaded]);
 
-  // Save to localStorage whenever wishlist changes
   useEffect(() => {
+    if (!loaded) return;
     localStorage.setItem('wishlist', JSON.stringify(wishlist));
-  }, [wishlist]);
+  }, [wishlist, loaded]);
 
   const addToCart = (product: Product) => {
     setCart((prevCart) => {
@@ -79,6 +82,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = () => {
     setCart([]);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('cart', '[]');
+    }
   };
 
   const addToWishlist = (product: Product) => {
