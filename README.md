@@ -12,8 +12,8 @@ A fullstack e-commerce app built with Next.js 15. Features real authentication, 
 
 ### Frontend
 - Home page with hero, flash sales, categories, best sellers, and new arrivals
-- Product catalog with category filter, sort, and search
-- Product detail pages with related items
+- Product catalog with image-based category filter, sort, and search
+- Product detail pages with customer reviews and related items
 - Shopping cart and wishlist
 - My Orders page with order history
 - Fully responsive (mobile, tablet, desktop)
@@ -24,6 +24,7 @@ A fullstack e-commerce app built with Next.js 15. Features real authentication, 
 - Protected routes: `/cart`, `/checkout`, `/orders`, `/wishlist`
 - Stripe Checkout for real card payments
 - Stripe webhooks update orders from PENDING → PAID automatically
+- Star ratings and reviews from verified buyers only (one per product, editable)
 - User records auto-sync to the database on sign-in
 
 ## Tech Stack
@@ -128,8 +129,8 @@ src/
 │   ├── stripe.ts                      # Stripe client
 │   └── user.ts                        # User sync helpers
 prisma/
-├── schema.prisma                      # User, Product, Order, OrderItem
-└── seed.ts                            # Seed 16 products
+├── schema.prisma                      # User, Product, Review, Order, OrderItem
+└── seed.ts                            # Adds missing products (safe to re-run)
 ```
 
 ## Database Schema
@@ -139,12 +140,19 @@ User        → clerkId, email, name, orders[]
 Product     → name, price, image, category, rating, etc.
 Order       → userId, total, status (PENDING | PAID | SHIPPED | DELIVERED | CANCELLED)
 OrderItem   → orderId, productId, quantity, price
+Review      → productId, userId, rating (1-5), comment
 ```
+
+## Products and Categories
+
+- Category order and artwork live in `src/data/categories.ts`. Categories with no products are hidden automatically.
+- To add a product, put its image in `public/images/products/`, add an entry to `prisma/seed.ts`, then run `npx tsx prisma/seed.ts`. Existing products are left untouched.
+- Images in `public/images/products/` are demo images from [DummyJSON](https://dummyjson.com). Replace them with your own product photos before selling for real.
 
 ## Deployment
 
 Deployed on Vercel. Make sure to:
-1. Add all `.env` variables in Vercel Project Settings
+1. Add all `.env` variables in Vercel Project Settings, and run `npx prisma migrate deploy` against the production database
 2. Create a production Stripe webhook endpoint pointing to `https://<your-app>.vercel.app/api/webhooks/stripe`
 3. Set the resulting `STRIPE_WEBHOOK_SECRET` on Vercel
 

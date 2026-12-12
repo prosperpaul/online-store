@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { getProductById, getProductsByCategory } from '@/lib/products';
+import { getProductReviews, getUserReview, hasPurchased } from '@/lib/reviews';
+import { getCurrentUser } from '@/lib/user';
+import type { ReviewAccess } from '@/types/review';
 import ProductDetailClient from './ProductDetailClient';
+import ReviewsSection from './ReviewsSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,8 +25,27 @@ export default async function ProductDetailPage({
     );
   }
 
-  const sameCategory = await getProductsByCategory(product.category);
+  const [sameCategory, reviews, user] = await Promise.all([
+    getProductsByCategory(product.category),
+    getProductReviews(product.id),
+    getCurrentUser(),
+  ]);
+  const [purchased, ownReview] = user
+    ? await Promise.all([hasPurchased(user.id, product.id), getUserReview(user.id, product.id)])
+    : [false, null];
+  const access: ReviewAccess = !user ? 'signed-out' : purchased ? 'allowed' : 'not-purchased';
   const relatedProducts = sameCategory.filter((p) => p.id !== product.id).slice(0, 4);
 
-  return <ProductDetailClient product={product} relatedProducts={relatedProducts} />;
+  return (
+    <ProductDetailClient key={product.id} product={product} relatedProducts={relatedProducts}>
+      <ReviewsSection
+        productId={product.id}
+        rating={product.rating}
+        reviewCount={product.reviews}
+        reviews={reviews}
+        access={access}
+        ownReview={ownReview}
+      />
+    </ProductDetailClient>
+  );
 }

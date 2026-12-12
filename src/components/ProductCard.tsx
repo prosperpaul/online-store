@@ -6,6 +6,7 @@ import { IoMdHeartEmpty, IoMdHeart } from 'react-icons/io';
 import { TbEye } from 'react-icons/tb';
 import { Product } from '../types/product';
 import { useCart } from '../context/CartContext';
+import StarRating from './StarRating';
 
 interface ProductCardProps {
   product: Product;
@@ -67,7 +68,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showAddToCart = fals
         </div>
 
         {/* Product image */}
-        <Link href={`/products/${product.id}`} className="block p-8">
+        <Link href={`/products/${product.id}`} className="absolute inset-0 p-8">
           <Image
             src={product.image}
             alt={product.name}
@@ -108,13 +109,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showAddToCart = fals
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex text-yellow-400 text-sm">
-            {'★'.repeat(Math.floor(product.rating))}
-            {'☆'.repeat(5 - Math.floor(product.rating))}
-          </div>
-          <span className="text-gray-400 text-xs">({product.reviews})</span>
-        </div>
+        <StarRating rating={product.rating} reviews={product.reviews} />
         {product.colors && (
           <div className="flex items-center gap-1.5 pt-1">
             {product.colors.map((color, index) => (

@@ -9,34 +9,21 @@ import { FaArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { TbTruckDelivery } from 'react-icons/tb';
 import { RiCustomerService2Line } from 'react-icons/ri';
 import { GoShieldCheck } from 'react-icons/go';
-import { IoPhonePortraitOutline, IoHeadsetOutline, IoGameControllerOutline } from 'react-icons/io5';
-import { HiOutlineComputerDesktop } from 'react-icons/hi2';
-import { BsSmartwatch, BsCamera } from 'react-icons/bs';
+import { categoryHref, getActiveCategories } from '@/data/categories';
 
-const categories = [
-  { name: "Phone", icon: <IoPhonePortraitOutline size={36} /> },
-  { name: "Electronics", icon: <HiOutlineComputerDesktop size={36} /> },
-  { name: "Fashion", icon: <BsSmartwatch size={36} /> },
-  { name: "Gaming", icon: <IoGameControllerOutline size={36} /> },
-  { name: "Beauty", icon: <BsCamera size={36} /> },
-  { name: "Sports", icon: <IoHeadsetOutline size={36} /> },
-];
+const EXPLORE_PAGE_SIZE = 8;
 
-const sidebarCategories = [
-  "Electronics",
-  "Fashion",
-  "Furniture",
-  "Gaming",
-  "Beauty",
-  "Pets",
-  "Sports",
-  "Toys",
-];
-
-export default function HomeClient({ products }: { products: Product[] }) {
+export default function HomeClient({
+  products,
+  bestSellerIds,
+}: {
+  products: Product[];
+  bestSellerIds: string[];
+}) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [mounted, setMounted] = useState(false);
   const [flashPage, setFlashPage] = useState(0);
+  const [explorePage, setExplorePage] = useState(0);
 
   useEffect(() => {
     setMounted(true);
@@ -56,8 +43,18 @@ export default function HomeClient({ products }: { products: Product[] }) {
   }, []);
 
   const flashProducts = products.filter((p) => p.discount);
-  const bestSellers = products.filter((p) => p.reviews > 60).slice(0, 4);
-  const exploreProducts = products.slice(8, 16);
+  // Real sales first, topped up with other products until there are enough sales.
+  const bestSellers = [
+    ...bestSellerIds.flatMap((id) => products.find((p) => p.id === id) ?? []),
+    ...products.filter((p) => !bestSellerIds.includes(p.id)),
+  ].slice(0, 4);
+  const newestFirst = [...products].reverse();
+  const explorePages = Math.ceil(newestFirst.length / EXPLORE_PAGE_SIZE);
+  const exploreProducts = newestFirst.slice(
+    explorePage * EXPLORE_PAGE_SIZE,
+    (explorePage + 1) * EXPLORE_PAGE_SIZE,
+  );
+  const activeCategories = getActiveCategories(products);
   const pad = (n: number) => String(n).padStart(2, '0');
 
   return (
@@ -68,13 +65,13 @@ export default function HomeClient({ products }: { products: Product[] }) {
           {/* Sidebar categories - desktop */}
           <aside className="hidden lg:block w-56 shrink-0 border-r border-gray-200 pr-6">
             <ul className="space-y-3 pt-2">
-              {sidebarCategories.map((cat) => (
-                <li key={cat}>
+              {activeCategories.map((cat) => (
+                <li key={cat.name}>
                   <Link
-                    href={`/products?category=${cat}`}
+                    href={categoryHref(cat.name)}
                     className="text-sm hover:text-primary transition-colors flex items-center justify-between group"
                   >
-                    {cat}
+                    {cat.name}
                     <FaArrowRight className="text-xs opacity-0 group-hover:opacity-100 transition-opacity" />
                   </Link>
                 </li>
@@ -184,17 +181,28 @@ export default function HomeClient({ products }: { products: Product[] }) {
         </div>
         <h2 className="section-title mb-8">Browse By Category</h2>
 
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-          {categories.map((cat) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {activeCategories.map((cat) => (
             <Link
               key={cat.name}
-              href={`/products?category=${cat.name}`}
-              className="flex flex-col items-center justify-center gap-3 p-6 border border-gray-200 rounded-lg hover:bg-primary hover:text-white hover:border-primary transition-all duration-300 group"
+              href={categoryHref(cat.name)}
+              className="group border border-gray-200 rounded-lg overflow-hidden hover:border-primary transition-colors duration-300"
             >
-              <div className="text-gray-600 group-hover:text-white transition-colors">
-                {cat.icon}
+              <div className="relative aspect-square bg-secondary">
+                <Image
+                  src={cat.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 190px, (min-width: 640px) 33vw, 50vw"
+                  className="object-contain p-5 transition-transform duration-300 group-hover:scale-105"
+                />
               </div>
-              <span className="text-sm font-medium">{cat.name}</span>
+              <div className="p-3 text-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                <p className="text-sm font-medium">{cat.name}</p>
+                <p className="text-xs text-gray-500 group-hover:text-white">
+                  {cat.count} {cat.count === 1 ? 'item' : 'items'}
+                </p>
+              </div>
             </Link>
           ))}
         </div>
@@ -250,7 +258,7 @@ export default function HomeClient({ products }: { products: Product[] }) {
                   ))}
                 </div>
               )}
-              <Link href="/products" className="inline-block bg-green-500 text-white px-8 py-3 rounded font-medium hover:bg-green-600 transition">
+              <Link href={categoryHref('Audio')} className="inline-block bg-green-500 text-white px-8 py-3 rounded font-medium hover:bg-green-600 transition">
                 Buy Now!
               </Link>
             </div>
@@ -277,10 +285,20 @@ export default function HomeClient({ products }: { products: Product[] }) {
         <div className="flex items-end justify-between mb-8">
           <h2 className="section-title">Explore Our Products</h2>
           <div className="flex items-center gap-2">
-            <button className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-gray-200 transition">
+            <button
+              aria-label="Previous products"
+              disabled={explorePage === 0}
+              onClick={() => setExplorePage((p) => p - 1)}
+              className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-gray-200 transition disabled:opacity-40"
+            >
               <FaArrowLeft className="text-sm" />
             </button>
-            <button className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-gray-200 transition">
+            <button
+              aria-label="Next products"
+              disabled={explorePage >= explorePages - 1}
+              onClick={() => setExplorePage((p) => p + 1)}
+              className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-gray-200 transition disabled:opacity-40"
+            >
               <FaArrowRight className="text-sm" />
             </button>
           </div>
@@ -311,7 +329,7 @@ export default function HomeClient({ products }: { products: Product[] }) {
           {/* Large card */}
           <div className="bg-black text-white rounded-lg p-8 flex flex-col justify-end relative overflow-hidden min-h-[300px]">
             <Image
-              src="/images/Frame 876.png"
+              src="/images/speakers.png"
               alt="PlayStation 5"
               fill
               className="object-contain object-center p-4 opacity-80"
@@ -321,7 +339,7 @@ export default function HomeClient({ products }: { products: Product[] }) {
               <p className="text-gray-400 text-sm mt-1 mb-3">
                 Black and White version of the PS5 coming out on sale.
               </p>
-              <Link href="/products" className="text-sm font-medium border-b border-white pb-0.5 hover:text-primary hover:border-primary transition">
+              <Link href={categoryHref('Gaming')} className="text-sm font-medium border-b border-white pb-0.5 hover:text-primary hover:border-primary transition">
                 Shop Now
               </Link>
             </div>
@@ -342,7 +360,7 @@ export default function HomeClient({ products }: { products: Product[] }) {
                 <p className="text-gray-400 text-sm mt-1 mb-2">
                   Featured woman collections that give you another vibe.
                 </p>
-                <Link href="/products" className="text-sm font-medium border-b border-white pb-0.5 hover:text-primary hover:border-primary transition">
+                <Link href={categoryHref('Fashion')} className="text-sm font-medium border-b border-white pb-0.5 hover:text-primary hover:border-primary transition">
                   Shop Now
                 </Link>
               </div>
@@ -352,7 +370,7 @@ export default function HomeClient({ products }: { products: Product[] }) {
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-gray-900 text-white rounded-lg p-6 flex flex-col justify-end relative overflow-hidden min-h-[150px]">
                 <Image
-                  src="/images/speakers.png"
+                  src="/images/Frame 707.png"
                   alt="Speakers"
                   fill
                   className="object-contain object-center p-6 opacity-80"
@@ -360,7 +378,7 @@ export default function HomeClient({ products }: { products: Product[] }) {
                 <div className="relative z-10">
                   <h3 className="text-lg font-bold">Speakers</h3>
                   <p className="text-gray-400 text-xs mt-1 mb-2">Amazon wireless speakers</p>
-                  <Link href="/products" className="text-xs font-medium border-b border-white pb-0.5 hover:text-primary hover:border-primary transition">
+                  <Link href={categoryHref('Audio')} className="text-xs font-medium border-b border-white pb-0.5 hover:text-primary hover:border-primary transition">
                     Shop Now
                   </Link>
                 </div>
@@ -375,7 +393,7 @@ export default function HomeClient({ products }: { products: Product[] }) {
                 <div className="relative z-10">
                   <h3 className="text-lg font-bold">Perfume</h3>
                   <p className="text-gray-400 text-xs mt-1 mb-2">GUCCI INTENSE OUD EDP</p>
-                  <Link href="/products" className="text-xs font-medium border-b border-white pb-0.5 hover:text-primary hover:border-primary transition">
+                  <Link href={categoryHref('Beauty')} className="text-xs font-medium border-b border-white pb-0.5 hover:text-primary hover:border-primary transition">
                     Shop Now
                   </Link>
                 </div>

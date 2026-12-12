@@ -4,15 +4,24 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/ProductCard';
 import type { Product } from '../../types/product';
+import Image from 'next/image';
 import Link from 'next/link';
+import { getActiveCategories } from '@/data/categories';
 
 export default function ProductsClient({ products }: { products: Product[] }) {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get('search')?.trim().toLowerCase() ?? '';
-  const categoryParam = searchParams.get('category') ?? 'All';
+  // The URL is the source of truth, so links, refresh and the back button all work.
+  const selectedCategory = searchParams.get('category') || 'All';
+  const activeCategories = getActiveCategories(products);
 
-  const allCategories = ['All', ...Array.from(new Set(products.map((p) => p.category)))];
-  const [selectedCategory, setSelectedCategory] = useState(categoryParam);
+  const hrefFor = (category: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (category === 'All') params.delete('category');
+    else params.set('category', category);
+    const query = params.toString();
+    return query ? `/products?${query}` : '/products';
+  };
   const [sortBy, setSortBy] = useState('default');
 
   const bySearch = searchQuery
@@ -48,31 +57,38 @@ export default function ProductsClient({ products }: { products: Product[] }) {
         {/* Sidebar */}
         <aside className="lg:w-56 shrink-0">
           <h3 className="font-bold text-lg mb-4">Categories</h3>
-          <ul className="space-y-1">
-            {allCategories.map((cat) => (
-              <li key={cat}>
-                <button
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`w-full text-left py-2 px-3 rounded-lg text-sm transition ${
-                    selectedCategory === cat
-                      ? 'bg-primary text-white font-medium'
-                      : 'hover:bg-gray-100'
-                  }`}
-                >
-                  {cat}
-                  {cat !== 'All' && (
-                    <span className="text-xs ml-1 opacity-60">
-                      ({products.filter((p) => p.category === cat).length})
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
+          <ul className="flex lg:flex-col gap-2 lg:gap-1 overflow-x-auto pb-2 lg:pb-0">
+            {[{ name: 'All', image: '', count: products.length }, ...activeCategories].map((cat) => {
+              const selected = selectedCategory === cat.name;
+              return (
+                <li key={cat.name} className="shrink-0">
+                  <Link
+                    href={hrefFor(cat.name)}
+                    scroll={false}
+                    aria-current={selected ? 'true' : undefined}
+                    className={`flex items-center gap-3 min-h-12 py-2 px-3 rounded-lg text-sm whitespace-nowrap transition ${
+                      selected ? 'bg-primary text-white font-medium' : 'hover:bg-gray-100'
+                    }`}
+                  >
+                    {cat.image && (
+                      <span className="relative w-8 h-8 shrink-0 rounded bg-secondary overflow-hidden">
+                        <Image src={cat.image} alt="" fill sizes="32px" className="object-contain p-0.5" />
+                      </span>
+                    )}
+                    {cat.name}
+                    <span className="text-xs lg:ml-auto opacity-60">({cat.count})</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </aside>
 
         {/* Products */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
+          <h1 className="section-title mb-2">
+            {selectedCategory === 'All' ? 'All Products' : selectedCategory}
+          </h1>
           <div className="flex items-center justify-between mb-6">
             <p className="text-sm text-gray-500">
               {searchQuery ? (

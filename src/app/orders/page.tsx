@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { syncCurrentUser } from '@/lib/user';
 import { prisma } from '@/lib/prisma';
+import { PURCHASED_STATUSES } from '@/lib/reviews';
 
 export default async function OrdersPage() {
   const user = await syncCurrentUser();
@@ -45,6 +46,7 @@ export default async function OrdersPage() {
       ) : (
         <div className="space-y-6">
           {orders.map((order) => {
+            const canReview = PURCHASED_STATUSES.some((status) => status === order.status);
             const statusColor = {
               PENDING: 'bg-yellow-100 text-yellow-700',
               PAID: 'bg-green-100 text-green-700',
@@ -78,6 +80,14 @@ export default async function OrdersPage() {
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-sm truncate">{item.product.name}</h3>
                         <p className="text-xs text-gray-400">Qty {item.quantity} × ${item.price}</p>
+                        {canReview && (
+                          <Link
+                            href={`/products/${item.productId}#reviews`}
+                            className="inline-block py-1 text-xs font-medium text-primary hover:underline"
+                          >
+                            Write a review
+                          </Link>
+                        )}
                       </div>
                       <div className="text-sm font-semibold">
                         ${(item.price * item.quantity).toFixed(2)}

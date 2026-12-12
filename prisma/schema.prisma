@@ -15,25 +15,44 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   orders    Order[]
+  reviews   Review[]
 }
 
 model Product {
-  id            String      @id @default(cuid())
-  name          String
-  price         Float
-  originalPrice Float?
-  discount      Int?
-  image         String
-  rating        Float       @default(0)
-  reviews       Int         @default(0)
-  category      String
-  description   String?
-  inStock       Boolean     @default(true)
-  colors        String[]
-  isNew         Boolean     @default(false)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  orderItems    OrderItem[]
+  id              String      @id @default(cuid())
+  name            String
+  price           Float
+  originalPrice   Float?
+  discount        Int?
+  image           String
+  /// Average of customerReviews, recalculated whenever a review is saved
+  rating          Float       @default(0)
+  /// Number of customerReviews
+  reviews         Int         @default(0)
+  category        String
+  description     String?
+  inStock         Boolean     @default(true)
+  colors          String[]
+  isNew           Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  orderItems      OrderItem[]
+  customerReviews Review[]
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
+  @@index([productId])
 }
 
 model Order {

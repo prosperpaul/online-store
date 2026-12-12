@@ -2,18 +2,21 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Product } from '../../../types/product';
 import { useCart } from '../../../context/CartContext';
 import ProductCard from '../../../components/ProductCard';
+import StarRating from '../../../components/StarRating';
 import { TbTruckDelivery, TbRefresh } from 'react-icons/tb';
 
 export default function ProductDetailClient({
   product,
   relatedProducts,
+  children,
 }: {
   product: Product;
   relatedProducts: Product[];
+  children?: ReactNode;
 }) {
   const { addToCart, isInCart } = useCart();
   const [quantity, setQuantity] = useState(1);
@@ -75,11 +78,9 @@ export default function ProductDetailClient({
 
           {/* Rating */}
           <div className="flex items-center gap-3 mb-4">
-            <div className="flex text-yellow-400">
-              {'★'.repeat(Math.floor(product.rating))}
-              {'☆'.repeat(5 - Math.floor(product.rating))}
-            </div>
-            <span className="text-gray-400 text-sm">({product.reviews} Reviews)</span>
+            <a href="#reviews" className="hover:underline">
+              <StarRating rating={product.rating} reviews={product.reviews} />
+            </a>
             <span className="text-gray-300">|</span>
             <span className={`text-sm ${product.inStock ? 'text-green-500' : 'text-red-500'}`}>
               {product.inStock ? 'In Stock' : 'Out of Stock'}
@@ -99,7 +100,7 @@ export default function ProductDetailClient({
 
           {/* Description */}
           <p className="text-gray-600 text-sm leading-relaxed mb-6 pb-6 border-b border-gray-200">
-            {product.description || `Premium quality ${product.name.toLowerCase()} from the ${product.category} category. Designed for performance and built to last. One of our most popular items with ${product.reviews} customer reviews.`}
+            {product.description || `Premium quality ${product.name.toLowerCase()} from the ${product.category} category. Designed for performance and built to last.`}
           </p>
 
           {/* Colors */}
@@ -169,6 +170,8 @@ export default function ProductDetailClient({
           </div>
         </div>
       </div>
+
+      {children}
 
       {/* Related products */}
       {relatedProducts.length > 0 && (

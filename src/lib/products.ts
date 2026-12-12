@@ -1,4 +1,5 @@
 import { prisma } from './prisma';
+import { PURCHASED_STATUSES } from './reviews';
 import type { Product } from '../types/product';
 
 type DbProduct = {
@@ -40,6 +41,18 @@ export async function getAllProducts(): Promise<Product[]> {
     orderBy: { createdAt: 'asc' },
   });
   return products.map(toProduct);
+}
+
+/** Product ids ordered by units sold in paid orders, best first. */
+export async function getBestSellerIds(limit: number): Promise<string[]> {
+  const sold = await prisma.orderItem.groupBy({
+    by: ['productId'],
+    where: { order: { status: { in: [...PURCHASED_STATUSES] } } },
+    _sum: { quantity: true },
+    orderBy: { _sum: { quantity: 'desc' } },
+    take: limit,
+  });
+  return sold.map((s) => s.productId);
 }
 
 export async function getProductById(id: string): Promise<Product | null> {
