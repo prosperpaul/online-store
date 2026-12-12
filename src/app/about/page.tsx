@@ -4,6 +4,7 @@ import { FaStore, FaDollarSign, FaShoppingBag, FaMoneyBillWave } from 'react-ico
 import { TbTruckDelivery } from 'react-icons/tb';
 import { RiCustomerService2Line } from 'react-icons/ri';
 import { GoShieldCheck } from 'react-icons/go';
+import { FREE_SHIPPING_TEXT } from '@/lib/shipping';
 
 export default function AboutPage() {
   const stats = [
@@ -72,7 +73,7 @@ export default function AboutPage() {
           {
             icon: <TbTruckDelivery size={32} />,
             title: 'FREE AND FAST DELIVERY',
-            desc: 'Free delivery for all orders over $140',
+            desc: FREE_SHIPPING_TEXT,
           },
           {
             icon: <RiCustomerService2Line size={32} />,

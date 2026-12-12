@@ -8,6 +8,7 @@ import { useCart } from '../../../context/CartContext';
 import ProductCard from '../../../components/ProductCard';
 import StarRating from '../../../components/StarRating';
 import { getDiscountPercent } from '../../../lib/discount';
+import { FREE_SHIPPING_OVER, SHIPPING_FEE } from '../../../lib/shipping';
 import { TbTruckDelivery, TbRefresh } from 'react-icons/tb';
 
 export default function ProductDetailClient({
@@ -158,8 +159,8 @@ export default function ProductDetailClient({
             <div className="flex items-center gap-4 p-4">
               <TbTruckDelivery size={28} />
               <div>
-                <p className="font-medium text-sm">Free Delivery</p>
-                <p className="text-xs text-gray-500">Enter your postal code for delivery availability</p>
+                <p className="font-medium text-sm">Delivery</p>
+                <p className="text-xs text-gray-500">Free on orders over ${FREE_SHIPPING_OVER}, otherwise ${SHIPPING_FEE}</p>
               </div>
             </div>
             <div className="flex items-center gap-4 p-4">

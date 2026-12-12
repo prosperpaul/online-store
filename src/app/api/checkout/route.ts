@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { syncCurrentUser } from '@/lib/user';
 import { prisma } from '@/lib/prisma';
+import { getShippingFee } from '@/lib/shipping';
 
 type CartItemInput = {
   id: string;
@@ -49,11 +50,12 @@ export async function POST(req: Request) {
     const item = items.find((i) => i.id === p.id)!;
     return sum + p.price * item.quantity;
   }, 0);
+  const shipping = getShippingFee(subtotal);
 
   const order = await prisma.order.create({
     data: {
       userId: user.id,
-      total: subtotal,
+      total: subtotal + shipping,
       status: 'PENDING',
       items: {
         create: items.map((item) => {
@@ -74,6 +76,15 @@ export async function POST(req: Request) {
     mode: 'payment',
     payment_method_types: ['card'],
     line_items: lineItems,
+    shipping_options: [
+      {
+        shipping_rate_data: {
+          type: 'fixed_amount',
+          fixed_amount: { amount: Math.round(shipping * 100), currency: 'usd' },
+          display_name: shipping === 0 ? 'Free delivery' : 'Standard delivery',
+        },
+      },
+    ],
     customer_email: user.email,
     success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${baseUrl}/cart`,

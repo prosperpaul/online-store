@@ -11,6 +11,7 @@ import { RiCustomerService2Line } from 'react-icons/ri';
 import { GoShieldCheck } from 'react-icons/go';
 import { categoryHref, getActiveCategories } from '@/data/categories';
 import { getDiscountPercent } from '@/lib/discount';
+import { FREE_SHIPPING_TEXT } from '@/lib/shipping';
 
 const EXPLORE_PAGE_SIZE = 8;
 
@@ -393,7 +394,7 @@ export default function HomeClient({
             {
               icon: <TbTruckDelivery size={32} />,
               title: 'FREE AND FAST DELIVERY',
-              desc: 'Free delivery for all orders over $140',
+              desc: FREE_SHIPPING_TEXT,
             },
             {
               icon: <RiCustomerService2Line size={32} />,

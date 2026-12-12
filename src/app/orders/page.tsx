@@ -46,6 +46,8 @@ export default async function OrdersPage() {
       ) : (
         <div className="space-y-6">
           {orders.map((order) => {
+            const itemsTotal = order.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+            const shipping = order.total - itemsTotal;
             const canReview = PURCHASED_STATUSES.some((status) => status === order.status);
             const statusColor = {
               PENDING: 'bg-yellow-100 text-yellow-700',
@@ -67,6 +69,9 @@ export default async function OrdersPage() {
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-gray-500">{new Date(order.createdAt).toLocaleDateString()}</span>
+                    {shipping >= 0.01 && (
+                      <span className="text-gray-500">incl. ${shipping.toFixed(2)} shipping</span>
+                    )}
                     <span className="font-semibold">${order.total.toFixed(2)}</span>
                   </div>
                 </div>

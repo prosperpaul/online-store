@@ -1,3 +1,4 @@
+import { FREE_SHIPPING_TEXT } from '@/lib/shipping';
 import type { Metadata } from 'next';
 import './globals.css';
 import Footer from '@/components/Footer';
@@ -7,7 +8,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 
 export const metadata: Metadata = {
   title: 'Exclusive - Premium Online Store',
-  description: 'Shop the latest products at great prices. Free delivery on orders over $140.',
+  description: `Shop the latest products at great prices. ${FREE_SHIPPING_TEXT}.`,
 };
 
 export default function RootLayout({

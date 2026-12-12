@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useCart } from '../../context/CartContext';
 import { IoClose } from 'react-icons/io5';
+import { FREE_SHIPPING_TEXT, getShippingFee } from '@/lib/shipping';
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, getCartTotal, clearCart } = useCart();
@@ -57,7 +58,7 @@ export default function CartPage() {
   }
 
   const subtotal = getCartTotal();
-  const shipping = subtotal > 500 ? 0 : 50;
+  const shipping = getShippingFee(subtotal);
   const total = subtotal + shipping;
 
   return (
@@ -128,7 +129,7 @@ export default function CartPage() {
                 {/* Subtotal */}
                 <div className="md:col-span-2 text-center">
                   <span className="md:hidden text-sm text-gray-500">Subtotal: </span>
-                  <span className="font-semibold">${item.price * item.quantity}</span>
+                  <span className="font-semibold">${(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               </div>
             ))}
@@ -151,15 +152,15 @@ export default function CartPage() {
             <div className="space-y-4">
               <div className="flex justify-between pb-3 border-b border-gray-100">
                 <span className="text-gray-500">Subtotal:</span>
-                <span className="font-medium">${subtotal}</span>
+                <span className="font-medium">${subtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between pb-3 border-b border-gray-100">
                 <span className="text-gray-500">Shipping:</span>
-                <span className="font-medium">{shipping === 0 ? 'Free' : `$${shipping}`}</span>
+                <span className="font-medium">{shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`}</span>
               </div>
               <div className="flex justify-between text-lg font-bold">
                 <span>Total:</span>
-                <span>${total}</span>
+                <span>${total.toFixed(2)}</span>
               </div>
             </div>
             <button
@@ -169,9 +170,9 @@ export default function CartPage() {
             >
               {loading ? 'Redirecting...' : 'Proceed to Checkout'}
             </button>
-            {subtotal < 500 && (
-              <p className="text-xs text-gray-400 mt-3 text-center">
-                Add ${500 - subtotal} more for free shipping
+            {shipping > 0 && (
+              <p className="text-xs text-gray-500 mt-3 text-center">
+                {FREE_SHIPPING_TEXT}
               </p>
             )}
           </div>
