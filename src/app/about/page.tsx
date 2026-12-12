@@ -13,12 +13,6 @@ export default function AboutPage() {
     { icon: <FaMoneyBillWave size={28} />, value: '25k', label: 'Annual gross sale on our site' },
   ];
 
-  const team = [
-    { name: 'Tom Cruise', role: 'Founder & Chairman', image: '/images/image 57.png' },
-    { name: 'Emma Watson', role: 'Managing Director', image: '/images/image 58.png' },
-    { name: 'Will Smith', role: 'Product Designer', image: '/images/image 59.png' },
-  ];
-
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
       {/* Breadcrumb */}
@@ -70,26 +64,6 @@ export default function AboutPage() {
             <p className="text-sm mt-1 opacity-80">{stat.label}</p>
           </div>
         ))}
-      </div>
-
-      {/* Team */}
-      <div className="mb-20">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {team.map((member) => (
-            <div key={member.name} className="text-center">
-              <div className="bg-secondary rounded-lg overflow-hidden mb-4 relative aspect-[3/4]">
-                <Image
-                  src={member.image}
-                  alt={member.name}
-                  fill
-                  className="object-contain object-bottom"
-                />
-              </div>
-              <h3 className="text-xl font-bold">{member.name}</h3>
-              <p className="text-gray-500 text-sm">{member.role}</p>
-            </div>
-          ))}
-        </div>
       </div>
 
       {/* Services */}

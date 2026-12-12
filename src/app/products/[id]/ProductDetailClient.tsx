@@ -7,6 +7,7 @@ import type { Product } from '../../../types/product';
 import { useCart } from '../../../context/CartContext';
 import ProductCard from '../../../components/ProductCard';
 import StarRating from '../../../components/StarRating';
+import { getDiscountPercent } from '../../../lib/discount';
 import { TbTruckDelivery, TbRefresh } from 'react-icons/tb';
 
 export default function ProductDetailClient({
@@ -23,6 +24,7 @@ export default function ProductDetailClient({
   const [selectedImage, setSelectedImage] = useState(0);
 
   const inCart = isInCart(product.id);
+  const discount = getDiscountPercent(product);
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
@@ -93,8 +95,8 @@ export default function ProductDetailClient({
             {product.originalPrice && (
               <span className="text-lg text-gray-400 line-through">${product.originalPrice}</span>
             )}
-            {product.discount && (
-              <span className="bg-primary text-white text-sm px-2 py-0.5 rounded">-{product.discount}%</span>
+            {discount > 0 && (
+              <span className="bg-primary text-white text-sm px-2 py-0.5 rounded">-{discount}%</span>
             )}
           </div>
 

@@ -45,7 +45,7 @@ const Navbar = () => {
       {/* Top banner */}
       <div className="bg-black text-white text-sm py-2 text-center overflow-hidden">
         <p className="animate-marquee whitespace-nowrap">
-          Summer Sale For All Swim Suits And Free Express Delivery - OFF 50%!{' '}
+          New arrivals: phones, audio, watches and more.{' '}
           <Link href="/products" className="underline font-semibold ml-2">
             Shop Now
           </Link>

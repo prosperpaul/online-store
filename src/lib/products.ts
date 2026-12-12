@@ -7,7 +7,6 @@ type DbProduct = {
   name: string;
   price: number;
   originalPrice: number | null;
-  discount: number | null;
   image: string;
   rating: number;
   reviews: number;
@@ -24,7 +23,6 @@ function toProduct(p: DbProduct): Product {
     name: p.name,
     price: p.price,
     originalPrice: p.originalPrice ?? undefined,
-    discount: p.discount ?? undefined,
     image: p.image,
     rating: p.rating,
     reviews: p.reviews,

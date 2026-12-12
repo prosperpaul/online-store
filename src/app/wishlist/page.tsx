@@ -7,6 +7,7 @@ import { RiDeleteBin6Line } from 'react-icons/ri';
 import { useCart } from '../../context/CartContext';
 import type { Product } from '../../types/product';
 import ProductCard from '../../components/ProductCard';
+import { getDiscountPercent } from '../../lib/discount';
 
 export default function WishlistPage() {
   const { wishlist, removeFromWishlist, addToCart } = useCart();
@@ -66,9 +67,9 @@ export default function WishlistPage() {
           {wishlist.map((item) => (
             <div key={item.id} className="group w-full">
               <div className="relative bg-secondary rounded-lg overflow-hidden aspect-square">
-                {item.discount && (
+                {getDiscountPercent(item) > 0 && (
                   <div className="absolute top-3 left-3 bg-primary text-white text-xs font-medium px-3 py-1 rounded z-10">
-                    -{item.discount}%
+                    -{getDiscountPercent(item)}%
                   </div>
                 )}
                 <button
@@ -77,7 +78,7 @@ export default function WishlistPage() {
                 >
                   <RiDeleteBin6Line className="text-lg text-red-500" />
                 </button>
-                <Link href={`/products/${item.id}`} className="block p-8">
+                <Link href={`/products/${item.id}`} className="absolute inset-0 p-8">
                   <Image
                     src={item.image}
                     alt={item.name}

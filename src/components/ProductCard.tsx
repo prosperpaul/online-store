@@ -6,6 +6,7 @@ import { IoMdHeartEmpty, IoMdHeart } from 'react-icons/io';
 import { TbEye } from 'react-icons/tb';
 import { Product } from '../types/product';
 import { useCart } from '../context/CartContext';
+import { getDiscountPercent } from '../lib/discount';
 import StarRating from './StarRating';
 
 interface ProductCardProps {
@@ -30,18 +31,19 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showAddToCart = fals
 
   const inWishlist = isInWishlist(product.id);
   const inCart = isInCart(product.id);
+  const discount = getDiscountPercent(product);
 
   return (
     <div className="group w-full">
       {/* Image container */}
       <div className="relative bg-secondary rounded-lg overflow-hidden aspect-square">
         {/* Badges */}
-        {product.discount && (
+        {discount > 0 && (
           <div className="absolute top-3 left-3 bg-primary text-white text-xs font-medium px-3 py-1 rounded z-10">
-            -{product.discount}%
+            -{discount}%
           </div>
         )}
-        {product.isNew && !product.discount && (
+        {product.isNew && discount === 0 && (
           <div className="absolute top-3 left-3 bg-green-500 text-white text-xs font-medium px-3 py-1 rounded z-10">
             NEW
           </div>

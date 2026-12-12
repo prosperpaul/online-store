@@ -10,6 +10,7 @@ import { TbTruckDelivery } from 'react-icons/tb';
 import { RiCustomerService2Line } from 'react-icons/ri';
 import { GoShieldCheck } from 'react-icons/go';
 import { categoryHref, getActiveCategories } from '@/data/categories';
+import { getDiscountPercent } from '@/lib/discount';
 
 const EXPLORE_PAGE_SIZE = 8;
 
@@ -42,7 +43,7 @@ export default function HomeClient({
     return () => clearInterval(timer);
   }, []);
 
-  const flashProducts = products.filter((p) => p.discount);
+  const flashProducts = products.filter((p) => getDiscountPercent(p) > 0);
   // Real sales first, topped up with other products until there are enough sales.
   const bestSellers = [
     ...bestSellerIds.flatMap((id) => products.find((p) => p.id === id) ?? []),
@@ -240,24 +241,6 @@ export default function HomeClient({
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight">
                 Enhance Your Music Experience
               </h2>
-              {mounted && (
-                <div className="flex gap-3">
-                  {[
-                    { label: 'Hours', value: 23 },
-                    { label: 'Days', value: 5 },
-                    { label: 'Minutes', value: 59 },
-                    { label: 'Seconds', value: 35 },
-                  ].map((t) => (
-                    <div
-                      key={t.label}
-                      className="w-16 h-16 bg-white/10 rounded-full flex flex-col items-center justify-center"
-                    >
-                      <span className="text-sm font-bold">{pad(t.value)}</span>
-                      <span className="text-[9px] text-gray-400">{t.label}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
               <Link href={categoryHref('Audio')} className="inline-block bg-green-500 text-white px-8 py-3 rounded font-medium hover:bg-green-600 transition">
                 Buy Now!
               </Link>
