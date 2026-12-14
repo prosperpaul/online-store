@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { syncCurrentUser } from '@/lib/user';
 import { prisma } from '@/lib/prisma';
 import { PURCHASED_STATUSES } from '@/lib/reviews';
+import { countryName } from '@/lib/countries';
 
 export default async function OrdersPage() {
   const user = await syncCurrentUser();
@@ -48,6 +49,14 @@ export default async function OrdersPage() {
           {orders.map((order) => {
             const itemsTotal = order.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
             const shipping = order.total - itemsTotal;
+            const address = [
+              order.shippingName,
+              order.shippingLine1,
+              order.shippingLine2,
+              [order.shippingCity, order.shippingState, order.shippingPostalCode].filter(Boolean).join(', '),
+              order.shippingCountry && countryName(order.shippingCountry),
+              order.shippingPhone,
+            ].filter(Boolean);
             const canReview = PURCHASED_STATUSES.some((status) => status === order.status);
             const statusColor = {
               PENDING: 'bg-yellow-100 text-yellow-700',
@@ -100,6 +109,17 @@ export default async function OrdersPage() {
                     </div>
                   ))}
                 </div>
+
+                {order.shippingLine1 && (
+                  <div className="px-5 py-4 border-t text-sm">
+                    <p className="font-medium mb-1">Delivery address</p>
+                    <address className="not-italic text-gray-600 leading-relaxed break-words">
+                      {address.map((line, i) => (
+                        <span key={i} className="block">{line}</span>
+                      ))}
+                    </address>
+                  </div>
+                )}
               </div>
             );
           })}

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { syncCurrentUser } from '@/lib/user';
 import { prisma } from '@/lib/prisma';
+import { DELIVERY_COUNTRIES } from '@/lib/countries';
 import { getShippingFee } from '@/lib/shipping';
 
 type CartItemInput = {
@@ -76,6 +77,8 @@ export async function POST(req: Request) {
     mode: 'payment',
     payment_method_types: ['card'],
     line_items: lineItems,
+    shipping_address_collection: { allowed_countries: DELIVERY_COUNTRIES },
+    phone_number_collection: { enabled: true },
     shipping_options: [
       {
         shipping_rate_data: {

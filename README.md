@@ -23,7 +23,8 @@ A fullstack e-commerce app built with Next.js 15. Features real authentication, 
 - Authentication via Clerk (email + Google OAuth, email verification, password reset)
 - Protected routes: `/cart`, `/checkout`, `/orders`, `/wishlist`
 - Stripe Checkout for real card payments
-- Stripe webhooks update orders from PENDING → PAID automatically
+- Orders move from PENDING → PAID when the customer returns from Stripe, with the Stripe webhook as a backup
+- Delivery address and phone number collected at checkout and saved with the order
 - Star ratings and reviews from verified buyers only (one per product, editable)
 - User records auto-sync to the database on sign-in
 
@@ -138,7 +139,7 @@ prisma/
 ```
 User        → clerkId, email, name, orders[]
 Product     → name, price, image, category, rating, etc.
-Order       → userId, total, status (PENDING | PAID | SHIPPED | DELIVERED | CANCELLED)
+Order       → userId, total, delivery address, status (PENDING | PAID | SHIPPED | DELIVERED | CANCELLED)
 OrderItem   → orderId, productId, quantity, price
 Review      → productId, userId, rating (1-5), comment
 ```

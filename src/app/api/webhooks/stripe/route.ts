@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { stripe } from '@/lib/stripe';
-import { prisma } from '@/lib/prisma';
+import { confirmPayment } from '@/lib/orders';
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -21,15 +21,7 @@ export async function POST(req: Request) {
   }
 
   if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const orderId = session.metadata?.orderId;
-
-    if (orderId) {
-      await prisma.order.update({
-        where: { id: orderId },
-        data: { status: 'PAID' },
-      });
-    }
+    await confirmPayment(event.data.object.id);
   }
 
   return NextResponse.json({ received: true });
