@@ -87,6 +87,9 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 
+# Optional: an active Stripe promotion code given to newsletter sign-ups
+SIGNUP_PROMO_CODE=WELCOME10
+
 # Comma-separated emails allowed into /admin (must be verified in Clerk)
 ADMIN_EMAILS=you@example.com
 ```
@@ -146,6 +149,13 @@ Order       → userId, total, delivery address, status (PENDING | PAID | SHIPPE
 OrderItem   → orderId, productId, quantity, price
 Review      → productId, userId, rating (1-5), comment
 ```
+
+## Newsletter and Welcome Code
+
+The home page and footer have an email sign-up. Emails are saved in the `Subscriber` table.
+If `SIGNUP_PROMO_CODE` names an active Stripe promotion code, the forms promise that discount
+(the wording is read from Stripe, so it always matches) and show the code after sign-up.
+Customers enter it on the Stripe checkout page. Without it, the forms make no discount promise.
 
 ## Admin
 

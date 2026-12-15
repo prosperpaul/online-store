@@ -91,6 +91,12 @@ model OrderItem {
   color     String?
 }
 
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
 enum OrderStatus {
   PENDING
   PAID

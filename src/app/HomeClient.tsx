@@ -13,15 +13,17 @@ import { categoryHref, getActiveCategories } from '@/data/categories';
 import { getDiscountPercent } from '@/lib/discount';
 import { FREE_SHIPPING_TEXT } from '@/lib/shipping';
 import { isRemoteImage } from '@/lib/images';
+import SignupSection from '@/components/SignupSection';
+import BestSellerList, { type RankedProduct } from './BestSellerList';
 
 const EXPLORE_PAGE_SIZE = 8;
 
 export default function HomeClient({
   products,
-  bestSellerIds,
+  bestSellers,
 }: {
   products: Product[];
-  bestSellerIds: string[];
+  bestSellers: { productId: string; sold: number }[];
 }) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [mounted, setMounted] = useState(false);
@@ -46,11 +48,16 @@ export default function HomeClient({
   }, []);
 
   const flashProducts = products.filter((p) => getDiscountPercent(p) > 0);
-  // Real sales first, topped up with other products until there are enough sales.
-  const bestSellers = [
-    ...bestSellerIds.flatMap((id) => products.find((p) => p.id === id) ?? []),
-    ...products.filter((p) => !bestSellerIds.includes(p.id)),
-  ].slice(0, 4);
+  // Only call it "best selling" once there are real sales to rank; until then
+  // show a plain list of picks without sales numbers.
+  const ranked: RankedProduct[] = bestSellers.flatMap(({ productId, sold }) => {
+    const product = products.find((p) => p.id === productId);
+    return product ? [{ product, sold }] : [];
+  });
+  const hasRealBestSellers = ranked.length >= 3;
+  const rankedList: RankedProduct[] = hasRealBestSellers
+    ? ranked
+    : products.slice(0, 5).map((product) => ({ product, sold: null }));
   const newestFirst = [...products].reverse();
   const explorePages = Math.ceil(newestFirst.length / EXPLORE_PAGE_SIZE);
   const exploreProducts = newestFirst.slice(
@@ -218,21 +225,17 @@ export default function HomeClient({
       <section className="max-w-7xl mx-auto px-4 md:px-8 pb-16">
         <div className="section-heading">
           <div className="section-heading-bar" />
-          <span className="section-heading-text">This Month</span>
+          <span className="section-heading-text">{hasRealBestSellers ? 'This Month' : 'Start Here'}</span>
         </div>
 
         <div className="flex items-end justify-between mb-8">
-          <h2 className="section-title">Best Selling Products</h2>
+          <h2 className="section-title">{hasRealBestSellers ? 'Best Selling Products' : 'Our Picks'}</h2>
           <Link href="/products" className="btn-primary hidden sm:inline-block">
             View All
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-          {bestSellers.map((product) => (
-            <ProductCard key={product.id} product={product} showAddToCart />
-          ))}
-        </div>
+        <BestSellerList items={rankedList} />
       </section>
 
       {/* ===== PROMO BANNER ===== */}
@@ -388,6 +391,8 @@ export default function HomeClient({
           </div>
         </div>
       </section>
+
+      <SignupSection />
 
       {/* ===== SERVICES ===== */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-16">

@@ -79,6 +79,7 @@ export async function POST(req: Request) {
     line_items: lineItems,
     shipping_address_collection: { allowed_countries: DELIVERY_COUNTRIES },
     phone_number_collection: { enabled: true },
+    allow_promotion_codes: true,
     shipping_options: [
       {
         shipping_rate_data: {

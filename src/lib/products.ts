@@ -42,16 +42,23 @@ export async function getAllProducts(): Promise<Product[]> {
   return products.map(toProduct);
 }
 
-/** Product ids ordered by units sold in paid orders, best first. */
-export async function getBestSellerIds(limit: number): Promise<string[]> {
+/** Products ordered by units sold in paid orders over the last `days` days, best first. */
+export async function getBestSellers(
+  limit: number,
+  days = 30,
+): Promise<{ productId: string; sold: number }[]> {
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   const sold = await prisma.orderItem.groupBy({
     by: ['productId'],
-    where: { order: { status: { in: [...PURCHASED_STATUSES] } } },
+    where: {
+      order: { status: { in: [...PURCHASED_STATUSES] }, createdAt: { gte: since } },
+      product: { archived: false },
+    },
     _sum: { quantity: true },
     orderBy: { _sum: { quantity: 'desc' } },
     take: limit,
   });
-  return sold.map((s) => s.productId);
+  return sold.map((s) => ({ productId: s.productId, sold: s._sum.quantity ?? 0 }));
 }
 
 export async function getProductById(id: string): Promise<Product | null> {

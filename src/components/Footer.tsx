@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { IoMdSend } from 'react-icons/io';
+import FooterSignup from './FooterSignup';
 import { TiSocialFacebook } from 'react-icons/ti';
 import { RiTwitterLine } from 'react-icons/ri';
 import { IoLogoInstagram } from 'react-icons/io';
@@ -14,18 +14,7 @@ const Footer = () => {
           {/* Exclusive */}
           <div className="sm:col-span-2 lg:col-span-1">
             <h3 className="text-xl font-bold mb-4">Exclusive</h3>
-            <p className="text-sm font-medium mb-3">Subscribe</p>
-            <p className="text-gray-400 text-sm mb-4">Get 10% off your first order</p>
-            <div className="relative w-full max-w-[220px]">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="w-full bg-transparent border border-gray-600 rounded py-2.5 pl-4 pr-10 text-sm outline-none focus:border-gray-400 transition"
-              />
-              <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition">
-                <IoMdSend size={18} />
-              </button>
-            </div>
+            <FooterSignup />
           </div>
 
           {/* Support */}
