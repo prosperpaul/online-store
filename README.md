@@ -86,6 +86,9 @@ STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Comma-separated emails allowed into /admin (must be verified in Clerk)
+ADMIN_EMAILS=you@example.com
 ```
 
 Run migrations and seed the database:
@@ -143,6 +146,15 @@ Order       → userId, total, delivery address, status (PENDING | PAID | SHIPPE
 OrderItem   → orderId, productId, quantity, price
 Review      → productId, userId, rating (1-5), comment
 ```
+
+## Admin
+
+Sign in with an email listed in `ADMIN_EMAILS` and open `/admin` to:
+- add and edit products, mark them out of stock, or archive them (archived products are hidden but kept for past orders)
+- see every order with its delivery address, and update its status (e.g. SHIPPED)
+- delete abusive reviews (the product's rating updates automatically)
+
+Anyone else gets a "not found" page.
 
 ## Products and Categories
 

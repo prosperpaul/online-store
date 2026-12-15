@@ -8,6 +8,7 @@ import { useCart } from '../../context/CartContext';
 import type { Product } from '../../types/product';
 import ProductCard from '../../components/ProductCard';
 import { getDiscountPercent } from '../../lib/discount';
+import { isRemoteImage } from '../../lib/images';
 
 export default function WishlistPage() {
   const { wishlist, removeFromWishlist, addToCart } = useCart();
@@ -81,6 +82,7 @@ export default function WishlistPage() {
                 <Link href={`/products/${item.id}`} className="absolute inset-0 p-8">
                   <Image
                     src={item.image}
+                    unoptimized={isRemoteImage(item.image)}
                     alt={item.name}
                     width={200}
                     height={200}

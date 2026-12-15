@@ -7,6 +7,7 @@ import type { Product } from '../../types/product';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getActiveCategories } from '@/data/categories';
+import { isRemoteImage } from '@/lib/images';
 
 export default function ProductsClient({ products }: { products: Product[] }) {
   const searchParams = useSearchParams();
@@ -72,7 +73,7 @@ export default function ProductsClient({ products }: { products: Product[] }) {
                   >
                     {cat.image && (
                       <span className="relative w-8 h-8 shrink-0 rounded bg-secondary overflow-hidden">
-                        <Image src={cat.image} alt="" fill sizes="32px" className="object-contain p-0.5" />
+                        <Image src={cat.image} unoptimized={isRemoteImage(cat.image)} alt="" fill sizes="32px" className="object-contain p-0.5" />
                       </span>
                     )}
                     {cat.name}

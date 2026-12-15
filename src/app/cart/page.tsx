@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useCart } from '../../context/CartContext';
 import { IoClose } from 'react-icons/io5';
 import { FREE_SHIPPING_TEXT, getShippingFee } from '@/lib/shipping';
+import { isRemoteImage } from '@/lib/images';
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, getCartTotal, clearCart } = useCart();
@@ -93,7 +94,7 @@ export default function CartPage() {
                     <IoClose size={20} />
                   </button>
                   <div className="w-16 h-16 bg-secondary rounded-lg relative shrink-0">
-                    <Image src={item.image} alt={item.name} fill className="object-contain p-2" />
+                    <Image src={item.image} unoptimized={isRemoteImage(item.image)} alt={item.name} fill className="object-contain p-2" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-medium text-sm truncate">{item.name}</h3>

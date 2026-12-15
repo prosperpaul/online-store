@@ -8,6 +8,7 @@ import { useCart } from '../../../context/CartContext';
 import ProductCard from '../../../components/ProductCard';
 import StarRating from '../../../components/StarRating';
 import { getDiscountPercent } from '../../../lib/discount';
+import { isRemoteImage } from '../../../lib/images';
 import { FREE_SHIPPING_OVER, SHIPPING_FEE } from '../../../lib/shipping';
 import { TbTruckDelivery, TbRefresh } from 'react-icons/tb';
 
@@ -54,6 +55,7 @@ export default function ProductDetailClient({
               >
                 <Image
                   src={product.image}
+                  unoptimized={isRemoteImage(product.image)}
                   alt={product.name}
                   width={64}
                   height={64}
@@ -67,6 +69,7 @@ export default function ProductDetailClient({
           <div className="flex-1 bg-secondary rounded-lg p-8 flex items-center justify-center aspect-square">
             <Image
               src={product.image}
+                  unoptimized={isRemoteImage(product.image)}
               alt={product.name}
               width={400}
               height={400}
@@ -143,14 +146,14 @@ export default function ProductDetailClient({
               onClick={() => {
                 for (let i = 0; i < quantity; i++) addToCart(product);
               }}
-              disabled={inCart}
+              disabled={inCart || !product.inStock}
               className={`flex-1 py-3 rounded-lg font-medium transition text-sm ${
-                inCart
+                inCart || !product.inStock
                   ? 'bg-gray-200 text-gray-500 cursor-default'
                   : 'bg-primary text-white hover:bg-red-600'
               }`}
             >
-              {inCart ? 'Already in Cart' : 'Buy Now'}
+              {!product.inStock ? 'Out of Stock' : inCart ? 'Already in Cart' : 'Buy Now'}
             </button>
           </div>
 

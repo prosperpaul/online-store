@@ -12,6 +12,7 @@ import { GoShieldCheck } from 'react-icons/go';
 import { categoryHref, getActiveCategories } from '@/data/categories';
 import { getDiscountPercent } from '@/lib/discount';
 import { FREE_SHIPPING_TEXT } from '@/lib/shipping';
+import { isRemoteImage } from '@/lib/images';
 
 const EXPLORE_PAGE_SIZE = 8;
 
@@ -193,6 +194,7 @@ export default function HomeClient({
               <div className="relative aspect-square bg-secondary">
                 <Image
                   src={cat.image}
+                  unoptimized={isRemoteImage(cat.image)}
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 190px, (min-width: 640px) 33vw, 50vw"

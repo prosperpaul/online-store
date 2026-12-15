@@ -22,11 +22,11 @@ export async function POST(req: Request) {
   }
 
   const dbProducts = await prisma.product.findMany({
-    where: { id: { in: items.map((i) => i.id) } },
+    where: { id: { in: items.map((i) => i.id) }, archived: false, inStock: true },
   });
 
   if (dbProducts.length !== items.length) {
-    return NextResponse.json({ error: 'Some products are no longer available' }, { status: 400 });
+    return NextResponse.json({ error: 'Some items in your cart are out of stock or no longer available. Please remove them and try again.' }, { status: 400 });
   }
 
   const lineItems = items.map((item) => {

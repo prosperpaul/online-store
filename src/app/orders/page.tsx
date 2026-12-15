@@ -4,6 +4,7 @@ import { syncCurrentUser } from '@/lib/user';
 import { prisma } from '@/lib/prisma';
 import { PURCHASED_STATUSES } from '@/lib/reviews';
 import { countryName } from '@/lib/countries';
+import { isRemoteImage } from '@/lib/images';
 
 export default async function OrdersPage() {
   const user = await syncCurrentUser();
@@ -89,7 +90,7 @@ export default async function OrdersPage() {
                   {order.items.map((item) => (
                     <div key={item.id} className="flex items-center gap-4 p-4">
                       <div className="w-16 h-16 bg-secondary rounded-lg relative shrink-0">
-                        <Image src={item.product.image} alt={item.product.name} fill className="object-contain p-2" />
+                        <Image src={item.product.image} unoptimized={isRemoteImage(item.product.image)} alt={item.product.name} fill className="object-contain p-2" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-sm truncate">{item.product.name}</h3>

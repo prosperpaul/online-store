@@ -36,6 +36,7 @@ function toProduct(p: DbProduct): Product {
 
 export async function getAllProducts(): Promise<Product[]> {
   const products = await prisma.product.findMany({
+    where: { archived: false },
     orderBy: { createdAt: 'asc' },
   });
   return products.map(toProduct);
@@ -55,12 +56,12 @@ export async function getBestSellerIds(limit: number): Promise<string[]> {
 
 export async function getProductById(id: string): Promise<Product | null> {
   const product = await prisma.product.findUnique({ where: { id } });
-  return product ? toProduct(product) : null;
+  return product && !product.archived ? toProduct(product) : null;
 }
 
 export async function getProductsByCategory(category: string): Promise<Product[]> {
   const products = await prisma.product.findMany({
-    where: { category },
+    where: { category, archived: false },
     orderBy: { createdAt: 'asc' },
   });
   return products.map(toProduct);

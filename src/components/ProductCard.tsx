@@ -7,6 +7,7 @@ import { TbEye } from 'react-icons/tb';
 import { Product } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { getDiscountPercent } from '../lib/discount';
+import { isRemoteImage } from '../lib/images';
 import StarRating from './StarRating';
 
 interface ProductCardProps {
@@ -73,6 +74,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showAddToCart = fals
         <Link href={`/products/${product.id}`} className="absolute inset-0 p-8">
           <Image
             src={product.image}
+            unoptimized={isRemoteImage(product.image)}
             alt={product.name}
             width={200}
             height={200}
@@ -81,7 +83,12 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showAddToCart = fals
         </Link>
 
         {/* Add to cart overlay */}
-        {showAddToCart && (
+        {showAddToCart && !product.inStock && (
+          <div className="absolute bottom-0 left-0 right-0 py-3 text-sm font-medium text-center bg-gray-200 text-gray-600">
+            Out of Stock
+          </div>
+        )}
+        {showAddToCart && product.inStock && (
           <button
             onClick={handleAddToCart}
             className={`absolute bottom-0 left-0 right-0 py-3 text-sm font-medium text-center transition-all duration-300 ${

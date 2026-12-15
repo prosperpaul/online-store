@@ -5,6 +5,7 @@ const isProtectedRoute = createRouteMatcher([
   '/checkout(.*)',
   '/orders(.*)',
   '/wishlist(.*)',
+  '/admin(.*)',
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
