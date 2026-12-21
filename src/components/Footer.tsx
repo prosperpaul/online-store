@@ -1,16 +1,13 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import FooterSignup from './FooterSignup';
-import { TiSocialFacebook } from 'react-icons/ti';
-import { RiTwitterLine } from 'react-icons/ri';
-import { IoLogoInstagram } from 'react-icons/io';
-import { FaLinkedinIn } from 'react-icons/fa';
+import { getSocialLinks } from '@/data/socials';
 
 const Footer = () => {
+  const socials = getSocialLinks();
   return (
     <footer className="bg-black text-white">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-6">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${socials.length > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-8 lg:gap-6`}>
           {/* Exclusive */}
           <div className="sm:col-span-2 lg:col-span-1">
             <h3 className="text-xl font-bold mb-4">Exclusive</h3>
@@ -50,32 +47,28 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Download App */}
-          <div className="sm:col-span-2 lg:col-span-1">
-            <h3 className="font-medium mb-4">Download App</h3>
-            <p className="text-gray-400 text-xs mb-3">Save $3 for New app User Only</p>
-            <div className="flex gap-2">
-              <Link href="#" className="relative w-[120px] h-[36px] shrink-0">
-                <Image src="/images/google-play.png" alt="Google Play" fill className="object-contain" />
-              </Link>
-              <Link href="#" className="relative w-[120px] h-[36px] shrink-0">
-                <Image src="/images/app-store.svg" alt="App Store" fill className="object-contain" />
-              </Link>
+          {/* Follow us: only the store's real accounts, from src/data/socials.ts */}
+          {socials.length > 0 && (
+            <div className="sm:col-span-2 lg:col-span-1">
+              <h3 className="font-medium mb-4">Follow Us</h3>
+              <ul className="space-y-3 text-gray-400 text-sm">
+                {socials.map(({ network, label, icon: Icon, href }) => (
+                  <li key={network}>
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-white transition">
+                      <Icon aria-hidden /> {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex items-center gap-4 mt-5 text-xl">
-              <Link href="#" className="text-gray-400 hover:text-white transition"><TiSocialFacebook /></Link>
-              <Link href="#" className="text-gray-400 hover:text-white transition"><RiTwitterLine /></Link>
-              <Link href="#" className="text-gray-400 hover:text-white transition"><IoLogoInstagram /></Link>
-              <Link href="#" className="text-gray-400 hover:text-white transition"><FaLinkedinIn /></Link>
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
       {/* Copyright */}
       <div className="border-t border-gray-800">
         <p className="text-center text-gray-500 text-xs py-4">
-          &copy; Copyright Exclusive 2024. All rights reserved.
+          &copy; Copyright Exclusive {new Date().getFullYear()}. All rights reserved.
         </p>
       </div>
     </footer>

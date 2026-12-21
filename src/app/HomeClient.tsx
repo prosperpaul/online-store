@@ -14,6 +14,7 @@ import { getDiscountPercent } from '@/lib/discount';
 import { FREE_SHIPPING_TEXT } from '@/lib/shipping';
 import { isRemoteImage } from '@/lib/images';
 import SignupSection from '@/components/SignupSection';
+import SocialSection from '@/components/SocialSection';
 import BestSellerList, { type RankedProduct } from './BestSellerList';
 
 const EXPLORE_PAGE_SIZE = 8;
@@ -393,6 +394,8 @@ export default function HomeClient({
       </section>
 
       <SignupSection />
+
+      <SocialSection />
 
       {/* ===== SERVICES ===== */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-16">
